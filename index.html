@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grid Placer: a game server scheduler</title>
+  <meta name="description" content="A small scheduler that places game servers onto hosts by CPU and memory and compares two placement rules.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Grid Placer</h1>
+      <p class="tagline">Place game servers onto hosts by CPU and memory, fail a host, and watch the scheduler recover.</p>
+      <p class="inspired">Inspired by problems in game engine infrastructure. All data is made up.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel controls" aria-label="Controls">
+      <fieldset class="control-group">
+        <legend>Placement rule</legend>
+        <label><input type="radio" name="rule" value="first-fit" checked> First fit</label>
+        <label><input type="radio" name="rule" value="least-loaded"> Least loaded host</label>
+      </fieldset>
+
+      <form id="start-form" class="control-group">
+        <label for="game-select">Start servers for</label>
+        <div class="row">
+          <select id="game-select"></select>
+          <input id="count-input" type="number" min="1" max="20" value="1" aria-label="How many servers">
+          <button type="submit" class="primary">Start</button>
+        </div>
+      </form>
+
+      <div class="control-group">
+        <span class="group-title">Queue</span>
+        <div class="row">
+          <button id="retry-button" type="button">Run retry round</button>
+          <label class="inline"><input id="auto-checkbox" type="checkbox" checked> Auto</label>
+        </div>
+        <div class="row">
+          <button id="clear-failed-button" type="button">Clear failed</button>
+          <button id="reset-button" type="button">Reset sample</button>
+        </div>
+      </div>
+    </section>
+    <p class="hint">Tip: "Reset sample" places the 30 starting servers again with the selected rule. Compare "Hosts in use" and "Busiest host".</p>
+
+    <section id="stats" class="stats" aria-label="Grid totals"></section>
+
+    <section>
+      <h2>Hosts</h2>
+      <div id="hosts" class="hosts"></div>
+    </section>
+
+    <div class="columns">
+      <section class="panel">
+        <h2>Retry and pending queue</h2>
+        <ul id="queue" class="queue"></ul>
+        <h3 class="subheading">Failed</h3>
+        <ul id="failed" class="queue"></ul>
+      </section>
+      <section class="panel">
+        <h2>Event log</h2>
+        <ul id="log" class="log"></ul>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>Usage by game</h2>
+        <label>Sort by
+          <select id="sort-select">
+            <option value="cpu">CPU used</option>
+            <option value="memory">Memory used</option>
+            <option value="running">Servers running</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Game</th><th class="num">Running</th><th class="num">Queued</th><th class="num">Failed</th>
+              <th class="num">CPU</th><th class="num">Memory (GB)</th><th class="num">% CPU</th><th class="num">% Memory</th>
+            </tr>
+          </thead>
+          <tbody id="summary-body"></tbody>
+        </table>
+      </div>
+      <p class="hint">Percentages are of the capacity of hosts that are currently up.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <a href="https://github.com/ssikder2/game-server-placer">Built by Shams Sikder with Claude Code</a>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
